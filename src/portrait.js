@@ -11,13 +11,16 @@ const faceShape = `M157 148 Q157 114 190 94 Q236 93 272 119
  L235 341 L202 355 L149 289 L199 266 L200 245
  Q170 221 161 188 Z`;
 function makePortrait(photo,low) {
+  if(!photo||!photo.naturalWidth||!photo.naturalHeight) throw new Error('Portrait photo has invalid dimensions.');
   const canvas=document.createElement('canvas'), w=canvas.width=493, h=canvas.height=484;
   const c=canvas.getContext('2d',{willReadFrequently:true});
+  if(!c) throw new Error('Could not create portrait sampling context.');
   c.drawImage(photo,0,0,w,h);
   const px=c.getImageData(0,0,w,h).data;
   c.clearRect(0,0,w,h); c.fillStyle='#f00'; c.fill(new Path2D(silhouette));
   c.globalCompositeOperation='source-atop'; c.fillStyle='#0f0'; c.fill(new Path2D(faceShape));
   const mask=c.getImageData(0,0,w,h).data, rand=randomGenerator(155);
+  c.globalCompositeOperation='source-over';
   const blooms=[];
   function sample(x,y,step,detail) {
     const k=4*(Math.round(x)+w*Math.round(y));
@@ -97,6 +100,7 @@ function makePortrait(photo,low) {
       sample(x+rand()*step,y+rand()*step,step,detail);
     }
   }
+  if(!blooms.length) throw new Error('Portrait flower sampling produced no blooms.');
   return blooms;
 }
 

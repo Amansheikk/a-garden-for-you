@@ -61,6 +61,7 @@ function paintWatermark(){
 paintWatermark();
 let lastOpacity=0;
 function updateWatermark(t){
+  if(!watermark||!Number.isFinite(t)) return;
   const opacity=.4*smooth(15.53,16.53,t);
   if(opacity===lastOpacity) return;
   watermark.hidden=!opacity;
